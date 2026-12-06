@@ -1,6 +1,6 @@
 import unittest
 
-from algorithms.genatic_algorithm import create_chromosome, calculate_fitness
+from algorithms.genetic_algorithm import create_chromosome, calculate_fitness
 from algorithms.local_search import (
     generate_neighbors,
     evaluate_neighbor,

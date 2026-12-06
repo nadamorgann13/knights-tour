@@ -3,9 +3,9 @@ import threading
 import tkinter as tk
 from tkinter import messagebox, ttk
 
-from algorithm_runner import AlgorithmNotAvailableError, run_algorithm
-from board_widget import BoardWidget
-from input_validation import (
+from main import AlgorithmNotAvailableError, run_algorithm
+from gui.board_view import BoardWidget
+from gui.controls import (
     ALGORITHM_CHOICES,
     ALGORITHM_PLACEHOLDER,
     MAX_BOARD_SIZE,

@@ -23,8 +23,8 @@ The returned dict needs at least "path" (and ideally "success",
 import importlib
 import time
 
-from path_utils import path_to_board
-from validation import validate_tour
+from common.knights_utils import path_to_board
+from common.knights_utils import validate_tour
 
 
 # GUI name -> (module file, function name)
