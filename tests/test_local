@@ -1,0 +1,130 @@
+import unittest
+
+from algorithms.genatic_algorithm import create_chromosome, calculate_fitness
+from algorithms.local_search import (
+    generate_neighbors,
+    evaluate_neighbor,
+    select_best_neighbor,
+    is_improved,
+    apply_local_search,
+    improve_individual
+)
+
+
+class TestLocalSearch(unittest.TestCase):
+
+    def setUp(self):
+        self.n = 5
+        self.chromosome = create_chromosome(
+            self.n,
+            (0, 0)
+        )
+
+    def test_generate_neighbors(self):
+        neighbors = generate_neighbors(self.chromosome)
+
+        self.assertGreater(len(neighbors), 0)
+
+        for neighbor in neighbors:
+            self.assertEqual(len(neighbor), self.n * self.n)
+            self.assertEqual(len(set(neighbor)), self.n * self.n)
+            self.assertEqual(neighbor[0], self.chromosome[0])
+            self.assertEqual(set(neighbor), set(self.chromosome))
+
+    def test_evaluate_neighbor(self):
+        fitness = evaluate_neighbor(self.chromosome, self.n)
+
+        self.assertEqual(
+            fitness,
+            calculate_fitness(self.chromosome)
+        )
+
+    def test_select_best_neighbor(self):
+        neighbors = generate_neighbors(self.chromosome)
+
+        best = select_best_neighbor(neighbors, self.n)
+
+        self.assertIsNotNone(best)
+
+        best_fitness = calculate_fitness(best)
+
+        for neighbor in neighbors:
+            self.assertGreaterEqual(
+                best_fitness,
+                calculate_fitness(neighbor)
+            )
+
+    def test_is_improved(self):
+        self.assertTrue(is_improved(5, 6))
+        self.assertFalse(is_improved(5, 5))
+        self.assertFalse(is_improved(6, 5))
+
+    def test_local_search_preserves_permutation(self):
+        improved = apply_local_search(
+            self.chromosome,
+            self.n,
+            max_iterations=10
+        )
+
+        self.assertEqual(len(improved), self.n * self.n)
+        self.assertEqual(len(set(improved)), self.n * self.n)
+        self.assertEqual(improved[0], self.chromosome[0])
+
+    def test_fitness_never_decreases(self):
+        old_fitness = calculate_fitness(self.chromosome)
+
+        improved = apply_local_search(
+            self.chromosome,
+            self.n,
+            max_iterations=10
+        )
+
+        new_fitness = calculate_fitness(improved)
+
+        self.assertGreaterEqual(new_fitness, old_fitness)
+
+    def test_original_chromosome_not_modified(self):
+        original = self.chromosome.copy()
+
+        apply_local_search(
+            self.chromosome,
+            self.n,
+            max_iterations=5
+        )
+
+        self.assertEqual(self.chromosome, original)
+
+    def test_improve_individual(self):
+        improved = improve_individual(
+            self.chromosome,
+            self.n
+        )
+
+        self.assertEqual(len(improved), self.n * self.n)
+        self.assertEqual(improved[0], self.chromosome[0])
+
+    def test_custom_start_position(self):
+        chromosome = create_chromosome(
+            self.n,
+            (2, 2)
+        )
+
+        improved = apply_local_search(
+            chromosome,
+            self.n
+        )
+
+        self.assertEqual(improved[0], (2, 2))
+
+    def test_zero_iterations(self):
+        result = apply_local_search(
+            self.chromosome,
+            self.n,
+            max_iterations=0
+        )
+
+        self.assertEqual(result, self.chromosome)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

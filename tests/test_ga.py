@@ -1,34 +1,87 @@
 
-from algorithms.genetic_algorithm import (
-    create_chromosome,
-    order_crossover,
-    validate_chromosome
+from algorithms.genetic_algorithm import run_genetic_algorithm
+
+total_runs = 10
+
+successful_runs = 0
+failed_runs = 0
+
+execution_times = []
+successful_generations = []
+best_fitness_scores = []
+
+print("========== ERX Genetic Algorithm Test ==========")
+print("Board Size: 8x8")
+print("Total Runs:", total_runs)
+
+for run in range(1, total_runs + 1):
+
+    result = run_genetic_algorithm(
+        n=8,
+        population_size=100,
+        generations=500,
+        mutation_rate=0.05,
+        elite_count=2
+    )
+
+    success = result["success"]
+    fitness = result["best_fitness"]
+    execution_time = result["execution_time"]
+    generations = result["generations"]
+
+    execution_times.append(execution_time)
+    best_fitness_scores.append(fitness)
+
+    if success:
+        successful_runs += 1
+        successful_generations.append(generations)
+    else:
+        failed_runs += 1
+
+    print(f"\nRun {run}:")
+    print("Success:", success)
+    print("Best Fitness:", fitness, "/", 63)
+    print("Generations:", generations)
+    print("Execution Time:", round(execution_time, 3), "seconds")
+
+
+success_rate = (successful_runs / total_runs) * 100
+
+average_execution_time = (
+    sum(execution_times) / total_runs
 )
 
-# Board size
-n = 5
+average_best_fitness = (
+    sum(best_fitness_scores) / total_runs
+)
 
-# Starting position
-start_position = (0, 0)
+average_successful_generations = (
+    sum(successful_generations) / len(successful_generations)
+    if successful_generations else 0
+)
 
-# Create two parents
-parent1 = create_chromosome(n, start_position)
-parent2 = create_chromosome(n, start_position)
+print("\n========== Final Results ==========")
 
-# Perform crossover
-child1, child2 = order_crossover(parent1, parent2)
+print("Total Runs:", total_runs)
+print("Successful Runs:", successful_runs)
+print("Failed Runs:", failed_runs)
 
-# Display results
-print("Parent 1:", parent1)
-print("Parent 2:", parent2)
+print("Success Rate:", round(success_rate, 2), "%")
 
-print("\nChild 1:", child1)
-print("Child 1 Valid:", validate_chromosome(child1, n, start_position))
+print(
+    "Average Best Fitness:",
+    round(average_best_fitness, 2),
+    "/ 63"
+)
 
-print("\nChild 2:", child2)
-print("Child 2 Valid:", validate_chromosome(child2, n, start_position))
+print(
+    "Average Execution Time:",
+    round(average_execution_time, 3),
+    "seconds"
+)
 
-# Check parents were not modified
-print("\nParents Unchanged:", 
-      validate_chromosome(parent1, n, start_position) 
-      and validate_chromosome(parent2, n, start_position))
+print(
+    "Average Generations (Successful Runs):",
+    round(average_successful_generations, 2)
+)
+

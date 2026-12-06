@@ -204,7 +204,7 @@ def run_experiments(board_sizes):
     and collect performance metrics.
     """
 
-    from metrics import collect_metrics, print_metrics
+    from common.metrics import collect_metrics, print_metrics
 
     all_results = []
 
